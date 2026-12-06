@@ -10,4 +10,10 @@ run.sh
 transcript
 work/
 
-quartus/
+quartus/*
+!quartus/*.qsys
+!quartus/*.qpf
+!quartus/*.qsf
+!quartus/*.sdc
+!quartus/*.tcl
+!quartus/*.do
