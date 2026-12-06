@@ -17,3 +17,4 @@ quartus/*
 !quartus/*.sdc
 !quartus/*.tcl
 !quartus/*.do
+!quartus/*.md
