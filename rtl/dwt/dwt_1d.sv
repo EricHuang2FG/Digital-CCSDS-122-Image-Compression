@@ -9,7 +9,7 @@ module dwt_1d #(
     output logic in_ready,
     input logic in_valid,
     input logic signed [BIT_DEPTH-1:0] in_data,  // pixel value
-    input logic unsigned [$clog2(N)-1:0] j,
+    input logic unsigned [$clog2(N)-1:0] j_i,
 
     input logic out_ready,
     output logic out_valid,
@@ -19,15 +19,32 @@ module dwt_1d #(
 
   // shift reg pixels
   parameter int unsigned DEPTH_REG_P = $clog2(NUM_TAP_H);
-  logic [DEPTH_REG_P-1:0][BIT_DEPTH-1:0] reg_pixels;
+  logic [4:-2][BIT_DEPTH-1:0] reg_pixels;
 
   always_ff @(posedge clock) begin : regPixels  // no reset; use valid/ready instead
-    if (in_valid) begin
-      reg_pixels <= {reg_pixels[DEPTH_REG_P-2:0], in_data};
+    if (in_valid&&out_ready) begin  //TODO need to be ready
+      reg_pixels <= {reg_pixels[3:-2], in_data};
     end
   end
 
   // high pass
+  //TODO figure out how reg_pixels is passed to high pass
+  //TODO fix highpass
+  //TODO determine j input here
+  logic signed [$clog2(N):0] j_h = j_i - 2;
+  high_pass #(
+      .BIT_DEPTH(BIT_DEPTH),
+      .N        (N)
+  ) u_high_pass (
+      .j     (j_h),
+      .X_neg2(reg_pixels[-2]),
+      .X_0   (reg_pixels[0]),
+      .X_1   (reg_pixels[1]),
+      .X_2   (reg_pixels[2]),
+      .X_4   (reg_pixels[4]),
+      .D     (D)
+  );
+
 
   // shift reg high pass coefs
 
