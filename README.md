@@ -16,7 +16,7 @@
 - [ ] testbench inputting from file for only one bit plane sized image, all 0s <-- next
 - [x] find hardware verification testbenches/software models
 - [x] draw DWT integration diagram
-- [ ] code 1D DWT integration
+- [ ] **code 1D DWT integration**
 - [ ] code 1 level 2D DWT
 - [ ] code 3 levels 2d DWT / complete DWT
 - [ ] include valid/ready

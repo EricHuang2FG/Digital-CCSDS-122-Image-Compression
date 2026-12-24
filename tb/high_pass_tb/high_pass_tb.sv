@@ -5,18 +5,18 @@ module high_pass_tb;
   localparam int COLS      = 36;
 
   integer                      j;
-  logic signed [  BIT_DEPTH:0] X_neg2;
-  logic signed [  BIT_DEPTH:0] X_0;
-  logic signed [  BIT_DEPTH:0] X_1;
-  logic signed [  BIT_DEPTH:0] X_2;
-  logic signed [  BIT_DEPTH:0] X_4;
+  logic signed [  BIT_DEPTH-1:0] X_neg2;
+  logic signed [  BIT_DEPTH-1:0] X_0;
+  logic signed [  BIT_DEPTH-1:0] X_1;
+  logic signed [  BIT_DEPTH-1:0] X_2;
+  logic signed [  BIT_DEPTH-1:0] X_4;
   logic signed [BIT_DEPTH+1:0] D;
 
   int errors = 0;
 
   high_pass #(
       .BIT_DEPTH(BIT_DEPTH),
-      .COLS     (COLS)
+      .N     (COLS)
   ) dut (
       .j     (j),
       .X_neg2(X_neg2),
@@ -75,16 +75,16 @@ module high_pass_tb;
 
   initial begin
     // 1. Left boundary (j == 0)
-    check_case("j = 0", 0, 9'sd10, 9'sd40, 9'sd50, 9'sd30, 9'sd20);
+    check_case("j = 0", 0, 8'sd10, 8'sd40, 8'sd50, 8'sd30, 8'sd20);
 
     // 2. Interior column (default branch)
-    check_case("default (interior)", 10, 9'sd15, 9'sd40, 9'sd60, 9'sd35, 9'sd25);
+    check_case("default (interior)", 10, 8'sd15, 8'sd40, 8'sd60, 8'sd35, 8'sd25);
 
     // 3. Right edge minus 2 (j == COLS - 2)
-    check_case("j = COLS - 2", COLS - 2, 9'sd12, 9'sd45, 9'sd55, 9'sd25, 9'sd18);
+    check_case("j = COLS - 2", COLS - 2, 8'sd12, 8'sd45, 8'sd55, 8'sd25, 8'sd18);
 
     // 4. Right boundary (j == COLS - 1)
-    check_case("j = COLS - 1", COLS - 1, 9'sd20, 9'sd50, 9'sd65, 9'sd30, 9'sd10);
+    check_case("j = COLS - 1", COLS - 1, 8'sd20, 8'sd50, 8'sd65, 8'sd30, 8'sd10);
 
     if (errors == 0)
       $display("ALL 4 CASES PASSED.");
