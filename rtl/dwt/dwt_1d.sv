@@ -14,19 +14,16 @@ module dwt_1d #(
     input logic out_ready,
     output logic out_valid,
     output logic signed [BIT_DEPTH+1:0] out_data
-    // maybe split out data into high and low and have separate valid signals
+    // maybe split out_data into high and low and have separate valid signals
 );
 
   // shift reg pixels
   parameter int unsigned DEPTH_REG_P = $clog2(NUM_TAP_H);
-  reg [DEPTH_REG_P-1:0][BIT_DEPTH-1:0] reg_pixels;
+  logic [DEPTH_REG_P-1:0][BIT_DEPTH-1:0] reg_pixels;
 
-  always @(posedge clock) begin
-    if (!rstn) begin
-        reg_pixels <= '0;
-    end
-    else if (in_valid) begin
-        reg_pixels <= {reg_pixels[DEPTH_REG_P-2:0], in_data};
+  always_ff @(posedge clock) begin : regPixels  // no reset; use valid/ready instead
+    if (in_valid) begin
+      reg_pixels <= {reg_pixels[DEPTH_REG_P-2:0], in_data};
     end
   end
 
@@ -35,5 +32,9 @@ module dwt_1d #(
   // shift reg high pass coefs
 
   // low pass
+
+  // valid/ready stuff (driven by flipflops?) TODO
+  assign in_ready  = '1;
+  assign out_valid = '1;
 
 endmodule
