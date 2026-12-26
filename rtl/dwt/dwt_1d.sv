@@ -28,7 +28,6 @@ module dwt_1d #(
 
 
   // high pass
-  //TODO determine j inside the module
   logic signed [BIT_DEPTH+1:0] coef_h;
 
   high_pass #(
@@ -50,7 +49,7 @@ module dwt_1d #(
   logic en_shift_coef;
 
   always_ff @(posedge clock) begin : regCoefsH
-    if (en_shift_coef) begin  //TODO assign en_shift
+    if (en_shift_coef) begin  //TODO assign en_shift: valid, ready, j
       reg_coefs_h <= {coef_h, reg_coefs_h[1]};
     end
   end
@@ -64,7 +63,7 @@ module dwt_1d #(
       .N        (N)
   ) u_low_pass (
       .j(j),
-      .X_0(reg_pixels[-1]),
+      .X_0(reg_pixels[-2]),
       .D_neg1(coef_h[0]),
       .D_0(coef_h[1]),
       .C(coef_l)
@@ -73,8 +72,10 @@ module dwt_1d #(
 
   //outputs
   always_ff @(posedge clock) begin : regOutputs
-    out_coef_h <= coef_h[1];
-    out_coef_l <= coef_l;
+    if (en_shift_coef) begin
+      out_coef_h <= reg_coefs_h[1];
+      out_coef_l <= coef_l;
+    end
   end
 
 

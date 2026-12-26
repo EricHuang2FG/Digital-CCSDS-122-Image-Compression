@@ -1,8 +1,8 @@
 module high_pass #(
     parameter int unsigned BIT_DEPTH = 25,  // max integer bit depth allowed
-    parameter int unsigned N = 36
+    parameter int unsigned N         = 36   // dimension of pixel
 ) (
-    input  logic unsigned [$clog2(N)-1:0] j,
+    input  logic unsigned [$clog2(N)-1:0] j,       // index of pixel
     input  logic signed   [BIT_DEPTH-1:0] X_neg2,  // X_(2j-2)
     input  logic signed   [BIT_DEPTH-1:0] X_0,     // X_2j
     input  logic signed   [BIT_DEPTH-1:0] X_1,     // X_(2j+1)
@@ -12,11 +12,11 @@ module high_pass #(
                                                    // with negative inputs
 );
   always_comb begin : high_pass_filter
-    case (j)
+    case (j/2)
       0: D = X_1 - ((9 * (X_0 + X_2) - (X_2 + X_4) + 8) >>> 4);
       default: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_4) + 8) >>> 4);
-      N - 2: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_2) + 8) >>> 4);
-      N - 1: D = X_1 - ((9 * X_0 - X_neg2 + 4) >>> 3);
+      N/2 - 2: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_2) + 8) >>> 4);
+      N/2 - 1: D = X_1 - ((9 * X_0 - X_neg2 + 4) >>> 3);
     endcase
   end
 
