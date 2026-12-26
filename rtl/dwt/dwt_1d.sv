@@ -1,54 +1,82 @@
 module dwt_1d #(
-    parameter int unsigned BIT_DEPTH = 8,
-    parameter int unsigned N = 36,
-    parameter int unsigned NUM_TAP_H = 7
+    parameter int unsigned BIT_DEPTH = 8,  //bits per pixel
+    parameter int unsigned N = 36  //1d dimension of pixels; different from blue book
 ) (
-    input logic clk,
-    input logic rstn,
+    input logic clock,
+    input logic rstn,   //unused
 
     output logic in_ready,
     input logic in_valid,
-    input logic signed [BIT_DEPTH-1:0] in_data,  // pixel value
-    input logic unsigned [$clog2(N)-1:0] j_i,
+    input logic signed [BIT_DEPTH-1:0] in_pixel,  // pixel value
+    input logic unsigned [$clog2(N)-1:0] j,  //index of pixel input; different from blue book
 
     input logic out_ready,
     output logic out_valid,
-    output logic signed [BIT_DEPTH+1:0] out_data
-    // maybe split out_data into high and low and have separate valid signals
+    output logic signed [BIT_DEPTH+1:0] out_coef_h,  // same index
+    output logic signed [BIT_DEPTH+1:0] out_coef_l  //
 );
 
   // shift reg pixels
-  parameter int unsigned DEPTH_REG_P = $clog2(NUM_TAP_H);
   logic [4:-2][BIT_DEPTH-1:0] reg_pixels;
+  logic en_shift_pixel;
 
-  always_ff @(posedge clock) begin : regPixels  // no reset; use valid/ready instead
-    if (in_valid&&out_ready) begin  //TODO need to be ready
-      reg_pixels <= {reg_pixels[3:-2], in_data};
+  always_ff @(posedge clock) begin : regPixels
+    if (en_shift_pixel) begin  //TODO assign en_shift
+      reg_pixels <= {in_pixel, reg_pixels[4:-1]};
     end
   end
 
+
   // high pass
-  //TODO figure out how reg_pixels is passed to high pass
-  //TODO fix highpass
-  //TODO determine j input here
-  logic signed [$clog2(N):0] j_h = j_i - 2;
+  //TODO determine j inside the module
+  logic signed [BIT_DEPTH+1:0] coef_h;
+
   high_pass #(
       .BIT_DEPTH(BIT_DEPTH),
       .N        (N)
   ) u_high_pass (
-      .j     (j_h),
+      .j     (j),
       .X_neg2(reg_pixels[-2]),
       .X_0   (reg_pixels[0]),
       .X_1   (reg_pixels[1]),
       .X_2   (reg_pixels[2]),
       .X_4   (reg_pixels[4]),
-      .D     (D)
+      .D     (coef_h)
   );
 
 
   // shift reg high pass coefs
+  logic [1:0][BIT_DEPTH+1:0] reg_coefs_h;
+  logic en_shift_coef;
+
+  always_ff @(posedge clock) begin : regCoefsH
+    if (en_shift_coef) begin  //TODO assign en_shift
+      reg_coefs_h <= {coef_h, reg_coefs_h[1]};
+    end
+  end
+
 
   // low pass
+  logic signed [BIT_DEPTH+1:0] coef_l;
+
+  low_pass #(
+      .BIT_DEPTH(BIT_DEPTH),
+      .N        (N)
+  ) u_low_pass (
+      .j(j),
+      .X_0(reg_pixels[-1]),
+      .D_neg1(coef_h[0]),
+      .D_0(coef_h[1]),
+      .C(coef_l)
+  );
+
+
+  //outputs
+  always_ff @(posedge clock) begin : regOutputs
+    out_coef_h <= coef_h[1];
+    out_coef_l <= coef_l;
+  end
+
 
   // valid/ready stuff (driven by flipflops?) TODO
   assign in_ready  = '1;
