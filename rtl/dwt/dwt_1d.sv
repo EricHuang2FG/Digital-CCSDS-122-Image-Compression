@@ -84,3 +84,8 @@ module dwt_1d #(
   assign out_valid = '1;
 
 endmodule
+
+// future work: loading both even and odd pixel at once
+//              will give more time for combination path
+// alternatively have a second pixel register and
+// latch the value from shift reg onto it every en_shift_coef
