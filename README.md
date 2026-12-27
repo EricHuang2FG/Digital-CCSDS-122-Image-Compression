@@ -2,7 +2,7 @@
 
 - [ ] DWT
   - [x] high pass
-  - [ ] low pass
+  - [x] low pass
   - [ ] **integration** <-- now
     - use BRAM
 - [ ] ~~SDRAM~~
