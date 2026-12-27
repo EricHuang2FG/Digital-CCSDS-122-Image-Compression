@@ -1,7 +1,8 @@
 module dwt_1d #(
     parameter int unsigned BIT_DEPTH = 8,
     parameter int unsigned N = 36,
-    parameter int unsigned NUM_TAP_H = 7
+    parameter int unsigned NUM_TAP_H = 7,
+    parameter int unsigned NUM_TAP_L = 9
 ) (
     input logic clk,
     input logic rstn,
