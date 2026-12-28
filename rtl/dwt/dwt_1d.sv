@@ -80,8 +80,15 @@ module dwt_1d #(
 
 
   // valid/ready stuff (driven by flipflops?) TODO
-  assign in_ready  = '1;
-  assign out_valid = '1;
+  assign in_ready  = out_ready;
+  assign out_valid = loaded & in_valid | ended;
+
+  always_ff @( posedge clock ) begin : regValid
+    out_valid<= j>=6;
+  end
+
+  //TODO signals to check j to confirm loaded and confirm last pixel
+  //TODO shift j signal in highpass module
 
 endmodule
 
