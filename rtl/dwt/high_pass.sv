@@ -11,12 +11,21 @@ module high_pass #(
     output logic signed   [BIT_DEPTH+1:0] D        // coefficient might overflow twice
                                                    // with negative inputs
 );
+  logic j_real;
+  always_comb begin : jConversion
+    if (j < 5) begin
+      j_real = (N - 5 + j) / 2;
+    end else begin
+      j_real = (j - 5) / 2;
+    end
+  end
+
   always_comb begin : high_pass_filter
-    case (j/2)
+    case (j_real)  // j-5 calculated based on cycle delay until the C_0 is loaded
       0: D = X_1 - ((9 * (X_0 + X_2) - (X_2 + X_4) + 8) >>> 4);
       default: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_4) + 8) >>> 4);
-      N/2 - 2: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_2) + 8) >>> 4);
-      N/2 - 1: D = X_1 - ((9 * X_0 - X_neg2 + 4) >>> 3);
+      N / 2 - 2: D = X_1 - ((9 * (X_0 + X_2) - (X_neg2 + X_2) + 8) >>> 4);
+      N / 2 - 1: D = X_1 - ((9 * X_0 - X_neg2 + 4) >>> 3);
     endcase
   end
 

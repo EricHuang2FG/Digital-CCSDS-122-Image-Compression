@@ -83,12 +83,12 @@ module dwt_1d #(
   assign in_ready  = out_ready;
   assign out_valid = loaded & in_valid | ended;
 
-  always_ff @( posedge clock ) begin : regValid
-    out_valid<= j>=6;
+  logic loaded;
+  always_ff @(posedge clock) begin : regValid
+    loaded <= (j >= 6);
   end
 
   //TODO signals to check j to confirm loaded and confirm last pixel
-  //TODO shift j signal in highpass module
 
 endmodule
 
