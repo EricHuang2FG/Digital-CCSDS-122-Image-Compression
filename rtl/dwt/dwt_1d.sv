@@ -18,10 +18,10 @@ module dwt_1d #(
 
   // shift reg pixels
   logic [4:-2][BIT_DEPTH-1:0] reg_pixels;
-  logic en_shift_pixel;
+  logic en_shift_pixel = in_valid & out_ready;
 
   always_ff @(posedge clock) begin : regPixels
-    if (en_shift_pixel) begin  //TODO assign en_shift
+    if (en_shift_pixel) begin
       reg_pixels <= {in_pixel, reg_pixels[4:-1]};
     end
   end
@@ -58,7 +58,7 @@ module dwt_1d #(
   // low pass
   logic signed [BIT_DEPTH+1:0] coef_l;
 
-  low_pass #(
+  low_pass #(  //TODO match lowpass ports
       .BIT_DEPTH(BIT_DEPTH),
       .N        (N)
   ) u_low_pass (
@@ -83,7 +83,8 @@ module dwt_1d #(
   assign in_ready  = out_ready;
   assign out_valid = loaded & in_valid | ended;
 
-  logic loaded;
+  logic loaded, ended;
+  //ended is triggered when pixel N-1 is registered until all pixels of previous row are cleared
   always_ff @(posedge clock) begin : regValid
     loaded <= (j >= 6);
   end
