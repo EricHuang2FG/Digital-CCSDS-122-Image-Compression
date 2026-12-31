@@ -18,7 +18,7 @@ module dwt_1d #(
 
   // shift reg pixels
   logic [4:-2][BIT_DEPTH-1:0] reg_pixels;
-  logic en_shift_pixel = in_valid & out_ready;
+  logic en_shift_pixel;
 
   always_ff @(posedge clock) begin : regPixels
     if (en_shift_pixel) begin
@@ -49,7 +49,7 @@ module dwt_1d #(
   logic en_shift_coef;
 
   always_ff @(posedge clock) begin : regCoefsH
-    if (en_shift_coef) begin  //TODO assign en_shift: valid, ready, j
+    if (en_shift_coef) begin
       reg_coefs_h <= {coef_h, reg_coefs_h[1]};
     end
   end
@@ -58,7 +58,7 @@ module dwt_1d #(
   // low pass
   logic signed [BIT_DEPTH+1:0] coef_l;
 
-  low_pass #(  //TODO match lowpass ports
+  low_pass #(  //TO DO match lowpass ports
       .BIT_DEPTH(BIT_DEPTH),
       .N        (N)
   ) u_low_pass (
@@ -79,17 +79,17 @@ module dwt_1d #(
   end
 
 
-  // valid/ready stuff (driven by flipflops?) TODO
-  assign in_ready  = out_ready;
-  assign out_valid = loaded & in_valid | ended;
+  // flags TODO
 
-  logic loaded, ended;
-  //ended is triggered when pixel N-1 is registered until all pixels of previous row are cleared
-  always_ff @(posedge clock) begin : regValid
-    loaded <= (j >= 6);
-  end
+  // in_ready (try wire then reg)
+  // out_valid (reg)
+  // en_shift_pixel (wire)
+  // en_shift_coef (wire)
 
-  //TODO signals to check j to confirm loaded and confirm last pixel
+
+
+
+
 
 endmodule
 

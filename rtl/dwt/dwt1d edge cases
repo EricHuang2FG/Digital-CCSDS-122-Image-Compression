@@ -1,0 +1,20 @@
+0123456
+0x
+
+1234567
+10
+
+234567x
+10
+
+last row of data stream and no more data
+    pixel should shift every clock
+    coef should still shift every other clock (every new coef)
+    should wait on valid again if it recieves new data (drain interupted)
+    make sure if interupted, coef is only shifted when new coef is made. (drain and in_valid may have different parity condition)
+
+implement flags with no drain******
+add drain flag (true and false condition)
+integrate drain
+
+make sure reset signals correct
