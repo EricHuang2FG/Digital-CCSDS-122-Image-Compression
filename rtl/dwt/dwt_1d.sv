@@ -58,7 +58,7 @@ module dwt_1d #(
   // low pass
   logic signed [BIT_DEPTH+1:0] coef_l;
 
-  low_pass #(  //TO DO match lowpass ports
+  low_pass #(  //TODO match lowpass ports
       .BIT_DEPTH(BIT_DEPTH),
       .N        (N)
   ) u_low_pass (
@@ -79,17 +79,50 @@ module dwt_1d #(
   end
 
 
-  // flags TODO
+  // flags
 
   // in_ready (try wire then reg)
   // out_valid (reg)
   // en_shift_pixel (wire)
   // en_shift_coef (wire)
 
+  logic loaded = 0; //loaded could be completely replaced by loaded_coef
+  logic loaded_coef = 0;
+  always_ff @(posedge clock) begin : regLoaded
+    if (en_shift_pixel && j == 5) begin
+      loaded <= 1'b1;
+    end
+    if (en_shift_coef) begin
+      loaded_coef <= 1'b1;
+    end
+  end
 
+  assign en_shift_pixel = in_ready & in_valid;
+  assign en_shift_coef = en_shift_pixel & (j % 2 == 0) & loaded;
+  assign in_ready = ~loaded | !out_valid | out_ready & out_valid | ~(j % 2 == 0);
 
+  always_ff @(posedge clock) begin : regValid
+    if (out_valid && out_ready) begin
+      out_valid <= 1'b0;
+    end
+    if (en_shift_coef && loaded_coef) begin
+      out_valid <= 1'b1;
+    end
+  end
 
+  // test case: prime/reset, backpressure (no drain)
 
+  //xx01234 xx  loaded in_ready shift_coef
+  //x012345 x0  loaded_coef in_ready
+  //0123456 x0  shift_coef in_ready
+  //1234567 00  out_valid out_ready in_ready
+  //2345678 00  shift_coef in_ready
+
+  //1234567 00  out_valid in_ready
+  //2345678 00  out_valid
+  //2345678 00  out_valid out_ready in_ready shift_coef
+
+  // add drain TODO
 
 endmodule
 
